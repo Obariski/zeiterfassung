@@ -1,0 +1,175 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: lm2
+      folder: SAII
+      interval: 1m
+      rules:
+        - uid: bg5nwvrd87klca
+          title: LM2HighCPU
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: prometheus
+              model:
+                editorMode: code
+                expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job="lm2-node",mode="idle"}[5m])))
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 85
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 5m
+          annotations:
+            description: 'CPU seit 5 Minuten über 85 %. Runbook: top/htop, docker stats prüfen.'
+            summary: CPU-Auslastung auf LM2 über 85 %
+          labels:
+            environment: dmz
+            service: lm2-cpu
+            severity: warning
+            team: saii
+          isPaused: false
+        - uid: ag5nx1tk3wwlcb
+          title: LM2DiskSpaceHigh
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: prometheus
+              model:
+                editorMode: code
+                expr: 100 * (1 - node_filesystem_avail_bytes{job="lm2-node",mountpoint="/"} / node_filesystem_size_bytes{job="lm2-node",mountpoint="/"})
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 80
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 5m
+          annotations:
+            description: Seit 5 Minuten über 80 %. Siehe Runbook LM2 Festplattenauslastung.
+            summary: Festplatte LM2 über 80 %
+          labels:
+            environment: dmz
+            service: lm2-disk
+            severity: warning
+            team: saii
+          isPaused: false
+        - uid: eg5ogb50nvh8gd
+          title: LM2NodeDown
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: prometheus
+              model:
+                editorMode: code
+                expr: up{job="lm2-node"}
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: Alerting
+          execErrState: Error
+          for: 1m
+          annotations:
+            description: 'Node Exporter seit 1 Minute nicht erreichbar. Runbook: docker compose ps, Container saii-node-exporter starten.'
+            summary: LM2 liefert keine Host-Metriken
+          labels:
+            environment: dmz
+            service: lm2-node
+            severity: critical
+            team: saii
+          isPaused: false

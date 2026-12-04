@@ -1,0 +1,30 @@
+filebeat.inputs:
+  - type: filestream
+    id: lm2-system
+    paths:
+      - /host/var/log/syslog
+      - /host/var/log/auth.log
+    fields:
+      log_source: system
+    fields_under_root: true
+
+  - type: filestream
+    id: lm2-docker
+    paths:
+      - /var/lib/docker/containers/*/*.log
+    parsers:
+      - container: ~
+    fields:
+      log_source: docker
+    fields_under_root: true
+
+processors:
+  - add_docker_metadata: ~
+  - add_fields:
+      target: host
+      fields:
+        name: LM2
+        environment: kunde
+
+output.logstash:
+  hosts: ["logstash:5044"]

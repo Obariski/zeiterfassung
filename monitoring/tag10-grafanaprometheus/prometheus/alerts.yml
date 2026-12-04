@@ -1,0 +1,24 @@
+groups:
+  - name: lm2.rules
+    rules:
+      - alert: LM2NodeDown
+        expr: up{job="lm2-node"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "LM2 liefert keine Host-Metriken"
+          description: "Prometheus kann den Node Exporter auf LM2 seit mindestens einer Minute nicht erreichen."
+          runbook_url: "https://example.invalid/runbooks/lm2-node-down"
+
+      - alert: LM2HighMemoryUsage
+        expr: 100 * (1 - node_memory_MemAvailable_bytes{job="lm2-node"} / node_memory_MemTotal_bytes{job="lm2-node"}) > 85
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "RAM-Auslastung auf LM2 ist hoch"
+          description: "Die RAM-Auslastung liegt seit mindestens fünf Minuten über 85 Prozent."
+          runbook_url: "https://example.invalid/runbooks/lm2-high-memory"
