@@ -1,0 +1,21 @@
+# Argo CD überwacht den Ordner k8s/ im Git-Repository und hält den Cluster synchron (GitOps).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: zeiterfassung
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Obariski/zeiterfassung.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: zeiterfassung
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
