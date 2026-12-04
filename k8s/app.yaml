@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: zeiterfassung
-          image: ghcr.io/obariski/zeiterfassung:latest
+          image: ghcr.io/obariski/zeiterfassung:07abbf23ec7489cb0bcae5381b72af094d6c7081
           ports: [{containerPort: 5000}]
           env:
             - name: DB_PASSWORD
