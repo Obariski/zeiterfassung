@@ -18,6 +18,17 @@ filebeat.inputs:
       log_source: docker
     fields_under_root: true
 
+  # Kubernetes (k3s): Logs der Zeiterfassung (App + PostgreSQL)
+  - type: filestream
+    id: k3s-zeiterfassung
+    paths:
+      - /host/var/log/pods/zeiterfassung_*/*/*.log
+    parsers:
+      - container: ~
+    fields:
+      log_source: k8s
+    fields_under_root: true
+
 processors:
   - add_docker_metadata: ~
   - add_fields:
